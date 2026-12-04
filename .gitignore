@@ -11,13 +11,16 @@ build/
 .DS_Store
 Thumbs.db
 
-# Environment files
+# Environment & Neon local files
 .env
 .env*.local
 backend/.env
+.neon/
+.neon
 
 # Uploaded local media (kept locally; excluded from git)
 frontend/data/uploads/
 backend/uploads/
 data/uploads/
 
+.neon

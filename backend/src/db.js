@@ -20,6 +20,15 @@ function shouldUseSsl(connectionString) {
 
 let pool;
 
+function createPool(connectionString) {
+  return new Pool({
+    connectionString,
+    ssl: shouldUseSsl(connectionString)
+      ? { rejectUnauthorized: false }
+      : false
+  });
+}
+
 export function getPool() {
   if (!pool) {
     const connectionString = process.env.DATABASE_URL;
@@ -29,12 +38,7 @@ export function getPool() {
       );
     }
 
-    pool = new Pool({
-      connectionString,
-      ssl: shouldUseSsl(connectionString)
-        ? { rejectUnauthorized: false }
-        : false
-    });
+    pool = createPool(connectionString);
   }
   return pool;
 }
@@ -145,7 +149,14 @@ export function mapSettings(row) {
 }
 
 export async function initDatabase() {
-  await query(`
+  // Use direct (unpooled) connection for schema DDL per Neon best practices when available.
+  const directUrl = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
+  const migrationPool = createPool(directUrl);
+  const runMigrationQuery = (text, params = []) =>
+    migrationPool.query(text, params);
+
+  try {
+    await runMigrationQuery(`
     CREATE TABLE IF NOT EXISTS categories (
       id SERIAL PRIMARY KEY,
       name TEXT NOT NULL UNIQUE,
@@ -218,16 +229,16 @@ export async function initDatabase() {
     );
   `);
 
-  await query(`
+  await runMigrationQuery(`
     INSERT INTO settings (id, magazine_name, tagline, contact_email, featured_issue_label, allow_public_submissions)
     VALUES (1, 'Brandknew', 'An independent editorial space', 'hello@brandknew.com', 'ISSUE NO. 01', TRUE)
     ON CONFLICT (id) DO NOTHING;
   `);
 
-  const catCount = await query("SELECT COUNT(*)::int AS count FROM categories");
+  const catCount = await runMigrationQuery("SELECT COUNT(*)::int AS count FROM categories");
   if (catCount.rows[0].count === 0) {
     for (const cat of DEFAULT_CATEGORIES) {
-      await query(
+      await runMigrationQuery(
         `INSERT INTO categories (name, slug, description, sort_order)
          VALUES ($1, $2, $3, $4)
          ON CONFLICT (name) DO NOTHING`,
@@ -237,9 +248,9 @@ export async function initDatabase() {
   }
 
   let defaultIssueId = null;
-  const issueCount = await query("SELECT id FROM issues ORDER BY id ASC LIMIT 1");
+  const issueCount = await runMigrationQuery("SELECT id FROM issues ORDER BY id ASC LIMIT 1");
   if (issueCount.rows.length === 0) {
-    const insertedIssue = await query(
+    const insertedIssue = await runMigrationQuery(
       `INSERT INTO issues (issue_number, title, month_year, cover_image, flipbook_url, pdf_url, description, status, featured)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
        RETURNING id`,
@@ -260,12 +271,12 @@ export async function initDatabase() {
     defaultIssueId = issueCount.rows[0].id;
   }
 
-  const artCount = await query("SELECT COUNT(*)::int AS count FROM articles");
+  const artCount = await runMigrationQuery("SELECT COUNT(*)::int AS count FROM articles");
   if (artCount.rows[0].count === 0) {
     for (let i = 0; i < SEED_ARTICLES.length; i++) {
       const a = SEED_ARTICLES[i];
       const createdAt = new Date(Date.UTC(2026, 10, 12 - i * 3, 9, 0, 0));
-      await query(
+      await runMigrationQuery(
         `INSERT INTO articles (slug, title, excerpt, author, category, image, pdf_url, content, date, read_time, featured, status, issue_id, tags, created_at, updated_at)
          VALUES ($1, $2, $3, $4, $5, $6, '', $7::jsonb, $8, $9, $10, 'published', $11, $12::jsonb, $13, $13)
          ON CONFLICT (slug) DO NOTHING`,
@@ -286,5 +297,8 @@ export async function initDatabase() {
         ]
       );
     }
+  }
+  } finally {
+    await migrationPool.end();
   }
 }
