@@ -192,29 +192,30 @@ export default function Article() {
                   it with someone who might enjoy it.
                 </p>
 
-                <button
-                  onClick={toggleBookmark}
-                  className="btn btn-outline"
-                >
-                  <Bookmark
-                    size={15}
-                    fill={saved ? "currentColor" : "none"}
-                  />
-                  {saved ? "Remove bookmark" : "Save this story"}
-                </button>
-
-                {article.pdfUrl && (
-                  <a
-                    href={article.pdfUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn"
-                    style={{ marginLeft: 10 }}
+                <div className="article-end-actions">
+                  <button
+                    onClick={toggleBookmark}
+                    className="btn btn-outline"
                   >
-                    <FileText size={15} />
-                    Read / Download PDF
-                  </a>
-                )}
+                    <Bookmark
+                      size={15}
+                      fill={saved ? "currentColor" : "none"}
+                    />
+                    {saved ? "Remove bookmark" : "Save this story"}
+                  </button>
+
+                  {article.pdfUrl && (
+                    <a
+                      href={article.pdfUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn"
+                    >
+                      <FileText size={15} />
+                      Read / Download PDF
+                    </a>
+                  )}
+                </div>
               </div>
             </article>
           </div>

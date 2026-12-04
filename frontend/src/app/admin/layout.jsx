@@ -102,6 +102,14 @@ export default function AdminLayout({ children }) {
 
   return (
     <div className="admin-shell">
+      {sidebarOpen && (
+        <div
+          className="admin-sidebar-backdrop"
+          onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       <aside className={`admin-sidebar ${sidebarOpen ? "open" : ""}`}>
         <div>
           <div className="admin-brand-wrap">
