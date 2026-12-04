@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Lock } from "lucide-react";
+import { saveAdminToken } from "../../../lib/backendClient";
 
 export default function AdminLogin() {
   const router = useRouter();
@@ -30,6 +31,10 @@ export default function AdminLogin() {
         setError(data.error || "Invalid credentials.");
         setLoading(false);
         return;
+      }
+
+      if (data.token) {
+        saveAdminToken(data.token);
       }
 
       router.replace("/admin");

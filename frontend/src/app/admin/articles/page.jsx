@@ -17,6 +17,7 @@ import {
   FileUp,
   FileText
 } from "lucide-react";
+import { buildApiUrl, getAdminAuthHeaders } from "../../../lib/backendClient";
 
 const EMPTY_FORM = {
   id: null,
@@ -136,11 +137,13 @@ function ArticlesManagerContent() {
 
   const uploadFile = async (file, kind) => {
     const body = new FormData();
-    body.append("file", file);
     body.append("kind", kind);
+    body.append("file", file);
 
-    const res = await fetch("/api/admin/upload", {
+    const res = await fetch(buildApiUrl("/api/admin/upload", { direct: true }), {
       method: "POST",
+      credentials: "include",
+      headers: getAdminAuthHeaders(),
       body
     });
     const data = await res.json();
@@ -197,10 +200,15 @@ function ArticlesManagerContent() {
       const body = new FormData();
       body.append("file", file);
 
-      const res = await fetch("/api/admin/parse-pdf", {
-        method: "POST",
-        body
-      });
+      const res = await fetch(
+        buildApiUrl("/api/admin/parse-pdf", { direct: true }),
+        {
+          method: "POST",
+          credentials: "include",
+          headers: getAdminAuthHeaders(),
+          body
+        }
+      );
       const data = await res.json();
       if (!res.ok) {
         setFeedback(data.error || "Unable to import PDF.");

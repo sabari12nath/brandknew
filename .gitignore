@@ -12,8 +12,12 @@ build/
 Thumbs.db
 
 # Environment files
+.env
 .env*.local
+backend/.env
 
 # Uploaded local media (kept locally; excluded from git)
 frontend/data/uploads/
+backend/uploads/
 data/uploads/
+

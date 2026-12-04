@@ -12,6 +12,7 @@ import {
   FileUp,
   FileText
 } from "lucide-react";
+import { buildApiUrl, getAdminAuthHeaders } from "../../../lib/backendClient";
 
 const EMPTY_ISSUE = {
   id: null,
@@ -81,11 +82,13 @@ export default function AdminIssuesPage() {
 
   const uploadFile = async (file, kind) => {
     const body = new FormData();
-    body.append("file", file);
     body.append("kind", kind);
+    body.append("file", file);
 
-    const res = await fetch("/api/admin/upload", {
+    const res = await fetch(buildApiUrl("/api/admin/upload", { direct: true }), {
       method: "POST",
+      credentials: "include",
+      headers: getAdminAuthHeaders(),
       body
     });
     const data = await res.json();

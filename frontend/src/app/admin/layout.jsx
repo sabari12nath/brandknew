@@ -18,6 +18,7 @@ import {
   X,
   Plus
 } from "lucide-react";
+import { clearAdminToken } from "../../lib/backendClient";
 
 const navItems = [
   { label: "Overview", href: "/admin", icon: LayoutDashboard },
@@ -74,6 +75,7 @@ export default function AdminLayout({ children }) {
   }, [isLoginPage, router]);
 
   const handleLogout = async () => {
+    clearAdminToken();
     await fetch("/api/admin/logout", { method: "POST" });
     router.replace("/admin/login");
   };
