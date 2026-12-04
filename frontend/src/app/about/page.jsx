@@ -100,8 +100,8 @@ export default function About() {
             We’re always interested in fresh ideas and
             thoughtful voices.
           </p>
-          <Link href="/write" className="btn">
-            Write for Brandknew <ArrowUpRight size={16} />
+          <Link href="/contact" className="btn">
+            Get in touch <ArrowUpRight size={16} />
           </Link>
         </div>
       </section>

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Bookmark, PenLine } from "lucide-react";
+import { Menu, X, Bookmark } from "lucide-react";
 
 const links = [
   { label: "Home", path: "/" },
@@ -52,24 +52,11 @@ export default function Navbar() {
           >
             <Bookmark size={15} /> Bookmarks
           </Link>
-
-          <Link
-            href="/write"
-            className="nav-write-mobile"
-            onClick={closeMenu}
-          >
-            <PenLine size={15} /> Start writing
-          </Link>
         </nav>
 
         <div className="nav-actions">
           <Link href="/bookmarks" className="nav-bookmark" aria-label="Bookmarks">
             <Bookmark size={18} strokeWidth={1.7} />
-          </Link>
-
-          <Link href="/write" className="btn nav-write">
-            <PenLine size={15} />
-            Write a story
           </Link>
         </div>
 

@@ -118,22 +118,6 @@ export default function AdminSettingsPage() {
               />
             </div>
 
-            <div className="form-group">
-              <label className="admin-checkbox-row">
-                <input
-                  type="checkbox"
-                  checked={Boolean(form.allowPublicSubmissions)}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      allowPublicSubmissions: e.target.checked
-                    })
-                  }
-                />
-                Allow public contributors to publish from /write
-              </label>
-            </div>
-
             <button type="submit" className="btn btn-sm" disabled={saving}>
               <Save size={14} /> {saving ? "Saving..." : "Save Settings"}
             </button>

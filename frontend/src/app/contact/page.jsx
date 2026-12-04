@@ -99,10 +99,10 @@ export default function Contact() {
             <div className="contact-note">
               <span className="eyebrow">For contributors</span>
               <p>
-                Have an article idea? Visit our writing page
-                and share your perspective with Brandknew.
+                Have an article idea? Select Editorial contribution in the
+                form and share your perspective with Brandknew.
               </p>
-              <Link href="/write">Become a contributor →</Link>
+              <Link href="/explore">Explore published stories →</Link>
             </div>
           </div>
 
