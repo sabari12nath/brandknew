@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+build/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Environment files
+.env*.local
+
+# Uploaded local media (kept locally; excluded from git)
+frontend/data/uploads/
+data/uploads/
