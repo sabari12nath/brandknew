@@ -20,7 +20,11 @@ import {
   query,
   slugify
 } from "../db.js";
-import { buildStoredUrl, uploadMiddleware } from "../uploads.js";
+import {
+  cleanupTempUpload,
+  persistUploadedFile,
+  uploadMiddleware
+} from "../uploads.js";
 
 const router = express.Router();
 
@@ -793,12 +797,20 @@ router.post("/upload", uploadMiddleware.single("file"), async (req, res) => {
     return res.status(400).json({ error: "Image file exceeds 10 MB limit." });
   }
 
-  return res.status(201).json({
-    url: buildStoredUrl(meta.folder, req.file.filename),
-    filename: req.file.filename,
-    folder: meta.folder,
-    size: req.file.size
-  });
+  try {
+    const stored = await persistUploadedFile(req.file);
+    return res.status(201).json({
+      url: stored.url,
+      filename: stored.filename,
+      folder: stored.folder,
+      size: stored.size
+    });
+  } catch (error) {
+    await cleanupTempUpload(req.file);
+    return res
+      .status(500)
+      .json({ error: error.message || "Failed to store uploaded file." });
+  }
 });
 
 router.post("/parse-pdf", uploadMiddleware.single("file"), async (req, res) => {
@@ -820,6 +832,8 @@ router.post("/parse-pdf", uploadMiddleware.single("file"), async (req, res) => {
       getMeta(pdf).catch(() => ({ info: {} }))
     ]);
 
+    const stored = await persistUploadedFile(req.file);
+
     const paragraphs = cleanExtractedText(text);
     const rawFilenameTitle = req.file.originalname
       .replace(/\.pdf$/i, "")
@@ -835,8 +849,8 @@ router.post("/parse-pdf", uploadMiddleware.single("file"), async (req, res) => {
       : "";
 
     return res.json({
-      pdfUrl: buildStoredUrl("pdfs", req.file.filename),
-      filename: req.file.filename,
+      pdfUrl: stored.url,
+      filename: stored.filename,
       totalPages,
       title: extractedTitle,
       author: extractedAuthor,
@@ -845,6 +859,7 @@ router.post("/parse-pdf", uploadMiddleware.single("file"), async (req, res) => {
       paragraphCount: paragraphs.length
     });
   } catch (error) {
+    await cleanupTempUpload(req.file);
     return res
       .status(400)
       .json({ error: error.message || "Unable to parse PDF." });

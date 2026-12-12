@@ -1,5 +1,3 @@
-import fs from "fs";
-import path from "path";
 import express from "express";
 import {
   computeReadTime,
@@ -10,14 +8,18 @@ import {
   query,
   slugify
 } from "../db.js";
-import { getContentTypeForFile, UPLOADS_ROOT } from "../uploads.js";
+import { isObjectStorageEnabled, sendStoredFile } from "../uploads.js";
 
 const router = express.Router();
 
 router.get("/health", async (_req, res) => {
   try {
     await query("SELECT 1");
-    res.json({ ok: true, database: "connected" });
+    res.json({
+      ok: true,
+      database: "connected",
+      storage: isObjectStorageEnabled() ? "object-storage" : "local"
+    });
   } catch (error) {
     res.status(500).json({ ok: false, error: error.message });
   }
@@ -232,28 +234,8 @@ router.post("/contact", async (req, res) => {
   }
 });
 
-router.get("/uploads/:folder/:filename", (req, res) => {
-  const { folder, filename } = req.params;
-  if (folder !== "images" && folder !== "pdfs") {
-    return res.status(404).json({ error: "Not found" });
-  }
-  if (!filename || !/^[a-zA-Z0-9._-]+$/.test(filename)) {
-    return res.status(400).json({ error: "Invalid filename" });
-  }
-
-  const folderRoot = path.resolve(UPLOADS_ROOT, folder);
-  const resolved = path.resolve(folderRoot, filename);
-  if (!resolved.startsWith(folderRoot + path.sep)) {
-    return res.status(403).json({ error: "Forbidden" });
-  }
-  if (!fs.existsSync(resolved)) {
-    return res.status(404).json({ error: "File not found" });
-  }
-
-  res.setHeader("Content-Type", getContentTypeForFile(folder, filename));
-  res.setHeader("Content-Disposition", `inline; filename="${filename}"`);
-  res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
-  return res.sendFile(resolved);
+router.get("/uploads/:folder/:filename", async (req, res) => {
+  return sendStoredFile(req.params.folder, req.params.filename, res);
 });
 
 export default router;
