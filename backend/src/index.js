@@ -10,6 +10,8 @@ import adminRoutes from "./routes/admin.js";
 const app = express();
 const port = Number(process.env.PORT) || 4000;
 
+app.set("trust proxy", 1);
+
 const allowedOrigins = (process.env.FRONTEND_ORIGIN || "http://localhost:3000")
   .split(",")
   .map((o) => o.trim())
@@ -34,6 +36,10 @@ app.use(
 app.use(cookieParser());
 app.use(express.json({ limit: "10mb" }));
 
+app.get("/", (_req, res) => {
+  res.json({ service: "brandknew-backend", ok: true });
+});
+
 app.use("/api", publicRoutes);
 app.use("/api/admin", adminRoutes);
 
@@ -46,7 +52,7 @@ async function start() {
   try {
     await initDatabase();
     app.listen(port, () => {
-      console.log(`Brandknew backend listening on http://localhost:${port}`);
+      console.log(`Brandknew backend listening on port ${port}`);
     });
   } catch (error) {
     console.error("Failed to start Brandknew backend:", error.message);

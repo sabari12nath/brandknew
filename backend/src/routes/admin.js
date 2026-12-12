@@ -44,6 +44,18 @@ function cleanExtractedText(pages) {
     .filter(Boolean);
 }
 
+function getCookieOptions(req, maxAge) {
+  const isHttps =
+    req.secure || req.headers["x-forwarded-proto"] === "https";
+  return {
+    httpOnly: true,
+    sameSite: isHttps ? "none" : "lax",
+    secure: isHttps,
+    path: "/",
+    maxAge
+  };
+}
+
 router.post("/login", (req, res) => {
   const email = String(req.body?.email || "").trim();
   const password = String(req.body?.password || "");
@@ -53,12 +65,11 @@ router.post("/login", (req, res) => {
   }
 
   const token = createAdminSessionToken(email);
-  res.cookie(ADMIN_COOKIE_NAME, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 1000 * 60 * 60 * 24 * 7
-  });
+  res.cookie(
+    ADMIN_COOKIE_NAME,
+    token,
+    getCookieOptions(req, 1000 * 60 * 60 * 24 * 7)
+  );
 
   return res.json({
     authenticated: true,
@@ -67,13 +78,8 @@ router.post("/login", (req, res) => {
   });
 });
 
-router.post("/logout", (_req, res) => {
-  res.cookie(ADMIN_COOKIE_NAME, "", {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 0
-  });
+router.post("/logout", (req, res) => {
+  res.cookie(ADMIN_COOKIE_NAME, "", getCookieOptions(req, 0));
   return res.json({ authenticated: false });
 });
 

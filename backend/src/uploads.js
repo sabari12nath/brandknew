@@ -3,7 +3,9 @@ import path from "path";
 import multer from "multer";
 import { slugify } from "./db.js";
 
-export const UPLOADS_ROOT = path.resolve(process.cwd(), "uploads");
+export const UPLOADS_ROOT = path.resolve(
+  process.env.UPLOADS_DIR || path.join(process.cwd(), "uploads")
+);
 
 const IMAGE_MIME_BY_EXT = {
   ".jpg": "image/jpeg",
