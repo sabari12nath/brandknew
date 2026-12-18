@@ -18,7 +18,7 @@ router.get("/health", async (_req, res) => {
     res.json({
       ok: true,
       database: "connected",
-      storage: isObjectStorageEnabled() ? "object-storage" : "local"
+      storage: isObjectStorageEnabled() ? "cloudflare-r2" : "local"
     });
   } catch (error) {
     res.status(500).json({ ok: false, error: error.message });

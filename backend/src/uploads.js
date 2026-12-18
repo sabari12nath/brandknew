@@ -21,28 +21,72 @@ const IMAGE_MIME_BY_EXT = {
   ".svg": "image/svg+xml"
 };
 
-export function isObjectStorageEnabled() {
-  return Boolean(
-    process.env.AWS_ACCESS_KEY_ID &&
-      process.env.AWS_SECRET_ACCESS_KEY &&
-      (process.env.S3_BUCKET || process.env.AWS_ENDPOINT_URL_S3)
-  );
+function getR2Config() {
+  const accountId = (process.env.R2_ACCOUNT_ID || "").trim();
+  const endpoint =
+    (
+      process.env.R2_ENDPOINT ||
+      process.env.AWS_ENDPOINT_URL_S3 ||
+      ""
+    ).trim() ||
+    (accountId ? `https://${accountId}.r2.cloudflarestorage.com` : "");
+
+  const accessKeyId = (
+    process.env.R2_ACCESS_KEY_ID ||
+    process.env.AWS_ACCESS_KEY_ID ||
+    ""
+  ).trim();
+  const secretAccessKey = (
+    process.env.R2_SECRET_ACCESS_KEY ||
+    process.env.AWS_SECRET_ACCESS_KEY ||
+    ""
+  ).trim();
+  const bucket = (
+    process.env.R2_BUCKET ||
+    process.env.S3_BUCKET ||
+    ""
+  ).trim();
+  const region = (
+    process.env.R2_REGION ||
+    process.env.AWS_REGION ||
+    "auto"
+  ).trim();
+  const publicUrl = (process.env.R2_PUBLIC_URL || "")
+    .trim()
+    .replace(/\/+$/, "");
+
+  return {
+    accountId,
+    endpoint,
+    accessKeyId,
+    secretAccessKey,
+    bucket,
+    region,
+    publicUrl
+  };
 }
 
-function getBucketName() {
-  return (process.env.S3_BUCKET || "uploads").trim();
+export function isObjectStorageEnabled() {
+  const cfg = getR2Config();
+  return Boolean(
+    cfg.endpoint && cfg.accessKeyId && cfg.secretAccessKey && cfg.bucket
+  );
 }
 
 let s3Client;
 function getS3Client() {
   if (!s3Client) {
+    const cfg = getR2Config();
     s3Client = new S3Client({
-      region: process.env.AWS_REGION || "ap-southeast-1",
-      endpoint: process.env.AWS_ENDPOINT_URL_S3 || undefined,
-      forcePathStyle: true, // Required for Neon Object Storage & R2/MinIO compatibility
+      region: cfg.region || "auto",
+      endpoint: cfg.endpoint,
+      forcePathStyle: true,
+      // Required for Cloudflare R2 compatibility with AWS SDK v3.729+
+      requestChecksumCalculation: "WHEN_REQUIRED",
+      responseChecksumValidation: "WHEN_REQUIRED",
       credentials: {
-        accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY
+        accessKeyId: cfg.accessKeyId,
+        secretAccessKey: cfg.secretAccessKey
       }
     });
   }
@@ -115,6 +159,10 @@ export const uploadMiddleware = multer({
 });
 
 export function buildStoredUrl(folder, filename) {
+  const { publicUrl } = getR2Config();
+  if (isObjectStorageEnabled() && publicUrl) {
+    return `${publicUrl}/${folder}/${filename}`;
+  }
   return `/api/uploads/${folder}/${filename}`;
 }
 
@@ -129,11 +177,12 @@ export async function persistUploadedFile(file, { cleanupTemp = true } = {}) {
   const key = `${meta.folder}/${file.filename}`;
 
   if (isObjectStorageEnabled()) {
+    const cfg = getR2Config();
     const stream = fs.createReadStream(file.path);
     const uploader = new Upload({
       client: getS3Client(),
       params: {
-        Bucket: getBucketName(),
+        Bucket: cfg.bucket,
         Key: key,
         Body: stream,
         ContentType: getContentTypeForFile(meta.folder, file.filename),
@@ -175,9 +224,10 @@ export async function sendStoredFile(folder, filename, res) {
 
   if (isObjectStorageEnabled()) {
     try {
+      const cfg = getR2Config();
       const response = await getS3Client().send(
         new GetObjectCommand({
-          Bucket: getBucketName(),
+          Bucket: cfg.bucket,
           Key: `${folder}/${filename}`
         })
       );
@@ -196,7 +246,7 @@ export async function sendStoredFile(folder, filename, res) {
       ) {
         return res.status(404).json({ error: "File not found" });
       }
-      return res.status(500).json({ error: "Unable to fetch file from storage" });
+      return res.status(500).json({ error: "Unable to fetch file from R2" });
     }
   }
 
