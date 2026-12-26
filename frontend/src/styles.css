@@ -2443,3 +2443,145 @@ textarea.form-control {
     font-size: 25px;
   }
 }
+
+/* ==========================================
+   BRANDKNEW — EDITORIAL BRAND FILM SECTION
+========================================== */
+
+.brand-film-section {
+  background: #141314;
+  color: #f4f3ed;
+  padding: 72px 0 68px;
+}
+
+.brand-film-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  margin-bottom: 30px;
+}
+
+.brand-film-section .eyebrow {
+  color: #b7c29e;
+}
+
+.brand-film-head .section-title {
+  color: #ffffff;
+  font-size: clamp(28px, 3.6vw, 42px);
+}
+
+.brand-film-head .section-title em {
+  color: #b7c29e;
+  font-weight: 400;
+}
+
+.brand-film-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #d7dec9;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.brand-film-link:hover {
+  color: #ffffff;
+}
+
+.brand-film-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #0d0c0d;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.brand-film-video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  cursor: pointer;
+}
+
+.brand-film-controls {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 3;
+}
+
+.brand-film-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: rgba(18, 17, 18, 0.72);
+  backdrop-filter: blur(8px);
+  color: #f4f3ed;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.brand-film-btn:hover {
+  background: rgba(51, 61, 45, 0.9);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.brand-film-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+  color: #9b9d90;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+@media (max-width: 650px) {
+  .brand-film-section {
+    padding: 50px 0 48px;
+  }
+
+  .brand-film-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+
+  .brand-film-controls {
+    right: 10px;
+    bottom: 10px;
+  }
+
+  .brand-film-btn {
+    min-height: 34px;
+    padding: 0 11px;
+    font-size: 10px;
+  }
+
+  .brand-film-caption {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    letter-spacing: 1px;
+  }
+}

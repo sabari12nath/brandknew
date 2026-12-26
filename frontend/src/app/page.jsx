@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import ArticleCard from "../components/ArticleCard";
+import BrandFilm from "../components/BrandFilm";
 import Newsletter from "../components/Newsletter";
 import { useArticlesState, useCategories } from "../data/useArticles";
 
@@ -69,6 +70,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <BrandFilm />
 
       {featuredArticle && (
         <section className="editor-section section">
