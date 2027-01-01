@@ -50,6 +50,7 @@ export default function Footer() {
 
           <div className="footer-column">
             <h4>Explore</h4>
+            <Link href="/editions">Magazine editions</Link>
             <Link href="/explore">All stories</Link>
             <Link href="/bookmarks">Bookmarks</Link>
           </div>

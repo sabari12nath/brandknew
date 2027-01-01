@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import seedArticles from "./articles";
+import DEFAULT_ISSUES from "./issues";
 import { getAllArticles } from "./articleStore";
 
 const DEFAULT_CATEGORIES = [
@@ -34,7 +35,7 @@ const DEFAULT_CATEGORIES = [
 export function useArticlesState() {
   const [articles, setArticles] = useState(seedArticles);
   const [settings, setSettings] = useState({
-    featuredIssueLabel: "ISSUE NO. 01",
+    featuredIssueLabel: "ISSUE NO. 06",
     allowPublicSubmissions: true
   });
   const [loaded, setLoaded] = useState(false);
@@ -111,6 +112,42 @@ export function useCategories() {
   }, []);
 
   return categories;
+}
+
+export function useIssues() {
+  const [issues, setIssues] = useState(DEFAULT_ISSUES);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    const loadIssues = async () => {
+      try {
+        const response = await fetch("/api/issues", { cache: "no-store" });
+        if (response.ok) {
+          const data = await response.json();
+          if (active && Array.isArray(data.issues) && data.issues.length > 0) {
+            setIssues(data.issues);
+            setLoaded(true);
+            return;
+          }
+        }
+      } catch {
+        // Keep default editions if API is temporarily unavailable.
+      }
+      if (active) setLoaded(true);
+    };
+
+    loadIssues();
+    window.addEventListener("issuesUpdated", loadIssues);
+
+    return () => {
+      active = false;
+      window.removeEventListener("issuesUpdated", loadIssues);
+    };
+  }, []);
+
+  return { issues, loaded };
 }
 
 export default function useArticles() {

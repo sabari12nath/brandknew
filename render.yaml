@@ -28,8 +28,8 @@ services:
       - key: HOSTINGER_USERNAME
         value: u554777100
       - key: HOSTINGER_DOMAIN
-        value: brandknew.in
+        value: daily-lightsteelblue-armadillo-29.hostingersite.com
       - key: HOSTINGER_UPLOAD_DIR
         value: uploads
       - key: HOSTINGER_PUBLIC_URL
-        sync: false
+        value: https://daily-lightsteelblue-armadillo-29.hostingersite.com

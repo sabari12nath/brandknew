@@ -7,6 +7,7 @@ import { Menu, X, Bookmark } from "lucide-react";
 
 const links = [
   { label: "Home", path: "/" },
+  { label: "Editions", path: "/editions" },
   { label: "Explore", path: "/explore" },
   { label: "About", path: "/about" },
   { label: "Contact", path: "/contact" }

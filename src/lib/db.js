@@ -1,6 +1,7 @@
 import fs from "fs/promises";
 import path from "path";
 import seedArticles from "../data/articles";
+import DEFAULT_ISSUES from "../data/issues";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const DB_PATH = path.join(DATA_DIR, "db.json");
@@ -36,28 +37,11 @@ const DEFAULT_CATEGORIES = [
   }
 ];
 
-const DEFAULT_ISSUES = [
-  {
-    id: 1,
-    issueNumber: "ISSUE NO. 01",
-    title: "The Art of Discovery",
-    monthYear: "December 2026",
-    coverImage:
-      "https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=1200",
-    flipbookUrl: "",
-    description:
-      "Our inaugural curated edition exploring slow living, thoughtful spaces, independent creativity, and everyday mindfulness.",
-    status: "published",
-    featured: true,
-    createdAt: "2026-11-12T09:00:00.000Z"
-  }
-];
-
 const DEFAULT_SETTINGS = {
   magazineName: "Brandknew",
   tagline: "An independent editorial space",
   contactEmail: "hello@brandknew.com",
-  featuredIssueLabel: "ISSUE NO. 01",
+  featuredIssueLabel: "ISSUE NO. 06",
   allowPublicSubmissions: true
 };
 
