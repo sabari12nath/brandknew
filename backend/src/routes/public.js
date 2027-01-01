@@ -8,18 +8,14 @@ import {
   query,
   slugify
 } from "../db.js";
-import { isObjectStorageEnabled, sendStoredFile } from "../uploads.js";
+import { sendStoredFile } from "../uploads.js";
 
 const router = express.Router();
 
 router.get("/health", async (_req, res) => {
   try {
     await query("SELECT 1");
-    res.json({
-      ok: true,
-      database: "connected",
-      storage: isObjectStorageEnabled() ? "cloudflare-r2" : "local"
-    });
+    res.json({ ok: true, database: "connected" });
   } catch (error) {
     res.status(500).json({ ok: false, error: error.message });
   }
