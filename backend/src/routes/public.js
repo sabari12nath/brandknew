@@ -8,14 +8,18 @@ import {
   query,
   slugify
 } from "../db.js";
-import { sendStoredFile } from "../uploads.js";
+import { isHostingerEnabled, sendStoredFile } from "../uploads.js";
 
 const router = express.Router();
 
 router.get("/health", async (_req, res) => {
   try {
     await query("SELECT 1");
-    res.json({ ok: true, database: "connected" });
+    res.json({
+      ok: true,
+      database: "connected",
+      storage: isHostingerEnabled() ? "hostinger" : "local"
+    });
   } catch (error) {
     res.status(500).json({ ok: false, error: error.message });
   }
